@@ -1,0 +1,31 @@
+[user]
+	name = snapdgn
+	email = 85608760+snapdgn@users.noreply.github.com
+
+[core]
+	excludesFile = /Users/snapdgn/.config/git/ignore
+	pager = delta
+
+[interactive]
+	diffFilter = delta --color-only
+
+[diff]
+	algorithm = histogram
+	tool = difftastic
+
+[difftool]
+	prompt = false
+
+[difftool "difftastic"]
+	cmd = difft "$LOCAL" "$REMOTE"
+
+[merge]
+	conflictStyle = zdiff3
+
+[alias]
+	difft = !GIT_EXTERNAL_DIFF=difft git diff
+
+[delta]
+	navigate = true
+	line-numbers = true
+	hyperlinks = true
