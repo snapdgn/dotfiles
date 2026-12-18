@@ -30,6 +30,12 @@ resize_pane_right = ["prefix+ctrl+right", "prefix+alt+right"]
 
 # sessions -> workspaces
 workspace_picker = ["prefix+s", "prefix+w"]
+# vim navigation inside the workspace picker (navigate mode)
+navigate_workspace_up = ["up", "k"]
+navigate_workspace_down = ["down", "j"]
+# j/k now select workspaces, so move vertical pane focus to ctrl+j/k
+navigate_pane_up = "ctrl+k"
+navigate_pane_down = "ctrl+j"
 rename_workspace = "prefix+$"
 previous_workspace = "prefix+("
 next_workspace = "prefix+)"
