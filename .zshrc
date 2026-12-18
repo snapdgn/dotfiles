@@ -1,9 +1,4 @@
-# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
-# Initialization code that may require console input (password prompts, [y/n]
-# confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-fi
+# Powerlevel10k instant prompt disabled; using Starship (see below).
 
 #(cat ~/.cache/wal/sequences &)
 #
@@ -12,9 +7,11 @@ fi
 #echo '\e[5 q'
 #
 # aliases
-alias ls="exa --icons"
+alias ls="eza --icons"
 #alias ls="colorls"
 alias gc="git clone"
+alias gco="git checkout"
+alias gl="git log --oneline"
 alias v="nvim"
 #alias cls="clear"
 alias cd="z"
@@ -44,6 +41,7 @@ export PATH="/home/snapdgn/.local/bin/:$PATH"
 export PATH="/home/snapdgn/.cargo/bin/:$PATH"
 export PATH="/home/snapdgn/.local/share/gem/ruby/3.0.0/bin:$PATH"
 export PATH=$PATH:/home/snapdgn/.ghcup/ghc/9.2.8/bin/
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
 
 #ENV Variables
 #export BITIA_SERVER="https://public.bitia.link/api/v1"
@@ -51,43 +49,46 @@ export PATH=$PATH:/home/snapdgn/.ghcup/ghc/9.2.8/bin/
 #export BITIA_SERVER="http://192.168.0.101:3141"
 #
 # use zoxide
-# eval "$(starship init zsh)"
-eval "$(zoxide init zsh)"
-eval "$(direnv hook zsh)"
+#eval "$(direnv hook zsh)"
 
 ## var colors
 #source $(dirname $(gem which colorls))/tab_complete.sh
 
-### Added by Zinit's installer
-if [[ ! -f $HOME/.local/share/zinit/zinit.git/zinit.zsh ]]; then
-    print -P "%F{33} %F{220}Installing %F{33}ZDHARMA-CONTINUUM%F{220} Initiative Plugin Manager (%F{33}zdharma-continuum/zinit%F{220})…%f"
-    command mkdir -p "$HOME/.local/share/zinit" && command chmod g-rwX "$HOME/.local/share/zinit"
-    command git clone https://github.com/zdharma-continuum/zinit "$HOME/.local/share/zinit/zinit.git" && \
-        print -P "%F{33} %F{34}Installation successful.%f%b" || \
-        print -P "%F{160} The clone has failed.%f%b"
-fi
+# Lightweight zsh plugins loaded directly (no zinit/plugin-manager hooks).
+# Preload zsh/parameter so syntax-highlighting skips a slow autoload probe.
+zmodload zsh/parameter
+# MANUAL_REBIND avoids re-binding autosuggest widgets on every prompt.
+export ZSH_AUTOSUGGEST_MANUAL_REBIND=1
+source "$HOME/.local/share/zinit/plugins/zsh-users---zsh-autosuggestions/zsh-autosuggestions.zsh"
+source "$HOME/.local/share/zinit/plugins/zsh-users---zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
-source "$HOME/.local/share/zinit/zinit.git/zinit.zsh"
-autoload -Uz _zinit
-(( ${+_comps} )) && _comps[zinit]=_zinit
-
-# Load a few important annexes, without Turbo
-# (this is currently required for annexes)
-zinit light-mode for \
-    zdharma-continuum/zinit-annex-as-monitor \
-    zdharma-continuum/zinit-annex-bin-gem-node \
-    zdharma-continuum/zinit-annex-patch-dl \
-    zdharma-continuum/zinit-annex-rust
-
-### End of Zinit's installer chunk
-#
-
-# zinit plugins
-zinit ice depth=1; zinit light romkatv/powerlevel10k
-zinit load zsh-users/zsh-autosuggestions
-zinit load "zsh-users/zsh-syntax-highlighting"
+eval "$(zoxide init zsh)"
 
 #plugins end
 #
-# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+# Starship prompt (lean config).
+# Config: ~/.config/starship.toml; customize with `starship preset` or edit it.
+# GIT_CONFIG_NOSYSTEM=1 is only for Starship: reading macOS's system gitconfig
+# makes its git-repo discovery take ~60ms per prompt; git itself keeps normal config.
+eval "$(GIT_CONFIG_NOSYSTEM=1 starship init zsh)"
+PROMPT=${PROMPT//\/opt\/homebrew\/bin\/starship/GIT_CONFIG_NOSYSTEM=1 \/opt\/homebrew\/bin\/starship}
+# No right prompt configured, so don't spawn a second starship per prompt.
+RPROMPT=''
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/snapdgn/.local/bin:$PATH"
+
+# opencode
+export PATH=/Users/snapdgn/.opencode/bin:$PATH
+
+# pnpm
+export PNPM_HOME='/Users/snapdgn/Library/pnpm'
+case ":$PATH:" in
+  ":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+esac
+# pnpm end
+
+# Enter the restricted agent workspace on t480
+alias hagent='ssh -t homelab-lan '\''sudo -u agent /usr/local/bin/agent-shell'\'''
