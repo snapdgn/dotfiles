@@ -1,0 +1,69 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Lean Catppuccin Mocha prompt (same colors as the t480 agent workspace).
+# Only username, directory, git, time and exit character are computed.
+# Timeouts keep the prompt responsive even inside very large repositories.
+scan_timeout = 10
+command_timeout = 100
+
+format = """
+[](fg:#f38ba8)\
+$username\
+[](fg:#f38ba8 bg:#fab387)\
+$directory\
+$git_branch\
+$git_status\
+[](fg:#fab387 bg:#b4befe)\
+$time\
+[ ](fg:#b4befe)\
+$cmd_duration\
+$character"""
+
+[username]
+show_always = true
+style_user = "bg:#f38ba8 fg:#11111b"
+style_root = "bg:#f38ba8 fg:#11111b"
+format = '[$user]($style)'
+
+[directory]
+style = "bg:#fab387 fg:#11111b"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Music" = "󰝚 "
+"Pictures" = " "
+"Developer" = "󰲋 "
+
+[git_branch]
+symbol = ""
+style = "bg:#fab387"
+format = '[[$symbol $branch ](fg:#11111b bg:#fab387)]($style)'
+
+[git_status]
+style = "bg:#fab387"
+format = '[[($all_status$ahead_behind )](fg:#11111b bg:#fab387)]($style)'
+
+[time]
+disabled = false
+time_format = "%R"
+style = "bg:#b4befe"
+format = '[[  $time ](fg:#11111b bg:#b4befe)]($style)'
+
+[cmd_duration]
+disabled = false
+show_milliseconds = true
+style = "fg:#b4befe"
+format = "  in $duration "
+
+[character]
+disabled = false
+success_symbol = '[❯](bold fg:#a6e3a1)'
+error_symbol = '[❯](bold fg:#f38ba8)'
+vimcmd_symbol = '[❮](bold fg:#a6e3a1)'
+vimcmd_replace_one_symbol = '[❮](bold fg:#b4befe)'
+vimcmd_replace_symbol = '[❮](bold fg:#b4befe)'
+vimcmd_visual_symbol = '[❮](bold fg:#f9e2af)'
