@@ -29,6 +29,8 @@ format = '[$user]($style)'
 style = "bg:#fab387 fg:#11111b"
 format = "[ $path ]($style)"
 truncation_length = 3
+# Keep the actual path (e.g. ~/clones/dotfiles) instead of an ambiguous …/dotfiles.
+truncate_to_repo = false
 truncation_symbol = "…/"
 
 [directory.substitutions]
